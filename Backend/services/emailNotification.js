@@ -46,20 +46,27 @@ export const sendCartReminderEmails = async () => {
       }
 
       const result = await sendNotificationEmail({
+
         to: customer.email,
+
         subject: "Your cart is waiting! 🛍️",
-        message: `Hi ${customer.name || "there"},
 
-You left something in your cart!
+        title: "Your Cart Is Waiting!",
 
-Your favourite products are waiting for you.
+        customerName: customer.name,
 
-Visit Nykaa Clone and complete your shopping.
+        message: `You left something in your cart!
 
-Happy Shopping!
-Nykaa Clone Team`,
+      Your favourite products are waiting for you. Complete your shopping and make them yours.`,
+
+        highlight:
+          "Don't miss out on your favourite products!",
+
+        buttonText: "View My Cart",
+
+        buttonLink: "https://www.sabkoo.com/cart",
+
       });
-
       // Mark as sent only after SMTP accepts the email
       if (result.accepted?.includes(customer.email)) {
         await Notification.updateOne(
@@ -127,18 +134,26 @@ export const sendWishlistReminderEmails = async () => {
       }
 
       const result = await sendNotificationEmail({
+
         to: customer.email,
+
         subject: "Your wishlist is waiting! 💖",
-        message: `Hi ${customer.name || "there"},
 
-Your favourite products are still waiting in your wishlist!
+        title: "Your Wishlist Is Waiting!",
 
-Take another look at the products you loved.
+        customerName: customer.name,
 
-Visit Nykaa Clone and explore your wishlist.
+        message: `Your favourite products are still waiting in your wishlist!
 
-Happy Shopping!
-Nykaa Clone Team`,
+      Take another look at the products you loved and discover your next favourite style.`,
+
+        highlight:
+          "Your favourites are just a click away!",
+
+        buttonText: "Explore My Wishlist",
+
+        buttonLink: "https://www.sabkoo.com/wishlist",
+
       });
 
       if (result.accepted?.includes(customer.email)) {
@@ -194,19 +209,28 @@ export const sendPriceDropEmails = async (product) => {
         continue;
       }
 
-      const result = await sendNotificationEmail({
+     const result = await sendNotificationEmail({
+
         to: customer.email,
-        subject: "Price Drop Alert!",
-        message: `Hi ${customer.name || "there"},
 
-Good news! The price of ${product.productName} has dropped.
+        subject: "Price Drop Alert! 🎉",
 
-A product you saved in your cart or wishlist is now available at a lower price.
+        title: "Price Drop Alert!",
 
-Visit Nykaa Clone to check it out!
+        customerName: customer.name,
 
-Happy Shopping!
-Nykaa Clone Team`,
+        message: `Good news! The price of ${product.productName} has dropped.
+
+      A product you saved in your cart or wishlist is now available at a lower price.`,
+
+        highlight:
+          "Grab your favourite product at a better price!",
+
+        buttonText: "View Product",
+
+        buttonLink:
+          `https://www.sabkoo.com/products/${product._id}`,
+
       });
 
       if (result.accepted?.includes(customer.email)) {

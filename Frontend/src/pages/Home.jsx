@@ -34,12 +34,21 @@ function Home() {
       <main className="w-100">
 
         {/* MAIN BANNER */}
-        <section className="hero-banner w-100 m-0 p-0">
-          <img
-            src="/image/Home-banner.png"
-            alt="Sabkoo - Discover Your Style"
-            className="img-fluid w-100 d-block"
-          />
+        <section className="hero-banner w-100 m-0 p-0 overflow-hidden">
+          <picture>
+            {/* Mobile Banner */}
+            <source
+              media="(max-width: 767px)"
+              srcSet="/image/Home-banner-mobile.png"
+            />
+
+            {/* Desktop Banner */}
+            <img
+              src="/image/Home-banner.png"
+              alt="Discover Your Style"
+              className="img-fluid w-100 d-block"
+            />
+          </picture>
         </section>
 
         {/* PROMOTIONAL BANNER */}

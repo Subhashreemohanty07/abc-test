@@ -63,7 +63,7 @@ router.post("/:productId", async (req, res) => {
         $addToSet: { products: productId },
       },
       {
-        new: true,
+        returnDocument: "after" ,
         upsert: true,
         runValidators: true,
       }
@@ -96,7 +96,7 @@ router.delete("/:productId", async (req, res) => {
       {
         $pull: { products: productId },
       },
-      { new: true }
+      { returnDocument: "after" }
     ).populate("products");
 
     res.status(200).json({

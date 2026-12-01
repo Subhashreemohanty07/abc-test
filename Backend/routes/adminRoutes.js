@@ -65,7 +65,7 @@ router.patch(
       const admin = await User.findByIdAndUpdate(
         req.user.userId,
         { $set: { name: name.trim() } },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       ).select("name email role");
 
       if (!admin) {
