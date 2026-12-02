@@ -70,7 +70,7 @@ function AcceptAdminInvite() {
         </h3>
 
         <p className="text-muted text-center">
-          Create your Nykaa administrator account.
+          Create your Sabkoo administrator account.
         </p>
 
         {message && (

@@ -914,7 +914,7 @@ router.get(
         .fontSize(9)
         .fillColor("#777777")
         .text(
-          "Thank you for shopping with Nykaa Clone!",
+          "Thank you for shopping with Sabkoo!",
           { align: "center" }
         );
 

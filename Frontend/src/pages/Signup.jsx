@@ -1,8 +1,9 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signupUser } from "../services/authService";
 import { Link } from "react-router-dom";
 import sabkooLogo from "../assets/branding/sabkoo-logo.png";
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 function Signup() {
   // Common fields
@@ -22,6 +23,14 @@ function Signup() {
   // Status
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Email verification states
+  const [showResend, setShowResend] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState("");
+  const [resending, setResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
+  const [countdown, setCountdown] = useState(0);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
 
   // Identify selected account type
   const isVendor = role === "vendor";
@@ -49,7 +58,98 @@ function Signup() {
       : "0 4px 12px rgba(8, 127, 128, 0.20)",
   };
 
-  // Reset form after successful signup
+  // ==========================================
+  // VERIFICATION COUNTDOWN
+  // ==========================================
+
+  useEffect(() => {
+    if (!cooldownUntil) return;
+
+    const updateCountdown = () => {
+      const remaining = Math.max(
+        0,
+        Math.ceil((cooldownUntil - Date.now()) / 1000)
+      );
+
+      setCountdown(remaining);
+
+      if (remaining === 0) {
+        setCooldownUntil(0);
+      }
+    };
+
+    updateCountdown();
+
+    const timer = setInterval(updateCountdown, 1000);
+
+    return () => clearInterval(timer);
+  }, [cooldownUntil]);
+
+  // ==========================================
+  // RESEND VERIFICATION EMAIL
+  // ==========================================
+
+  async function handleResendVerification() {
+    if (
+      !verificationEmail ||
+      resending ||
+      loading ||
+      Date.now() < cooldownUntil
+    ) {
+      return;
+    }
+
+    setResending(true);
+    setResendMessage("");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/auth/resend-verification`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+          },
+
+          body: JSON.stringify({
+            email: verificationEmail,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
+          "Unable to resend verification email."
+        );
+      }
+
+      setResendMessage(
+        "Please check your inbox or spam folder for a verification link."
+      );
+
+      // Start 60-second countdown
+      setCountdown(60);
+      setCooldownUntil(Date.now() + 60000);
+
+    } catch (error) {
+      setResendMessage(
+        error.message ||
+        "Something went wrong. Please try again."
+      );
+
+    } finally {
+      setResending(false);
+    }
+  }
+
+  // ==========================================
+  // RESET FORM AFTER SUCCESSFUL SIGNUP
+  // ==========================================
+
   function resetForm() {
     setRole("customer");
     setName("");
@@ -63,20 +163,28 @@ function Signup() {
     setPostalCode("");
   }
 
-  // Submit form
+  // ==========================================
+  // SUBMIT FORM
+  // ==========================================
+
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (loading) return;
+    if (loading || resending) return;
 
     setMessage("");
+    setShowResend(false);
+    setVerificationEmail("");
+    setResendMessage("");
     setLoading(true);
+
+    const normalizedEmail = email.trim().toLowerCase();
 
     try {
       // Common fields for every account type
       const formData = {
         name: name.trim(),
-        email: email.trim(),
+        email: normalizedEmail,
         password,
         role,
       };
@@ -95,21 +203,48 @@ function Signup() {
         });
       }
 
-      const data = await signupUser(formData);
+      await signupUser(formData);
 
-      // Display backend response
+      // Registration success message
       setMessage(
-        data.message ||
-          "Registration successful! Please check your email to verify your account."
+        "Registration successful! Please verify your email."
       );
+
+      // Store email for resend verification
+      setVerificationEmail(normalizedEmail);
+      setShowResend(true);
+
+      // Start 60-second countdown
+      setCountdown(60);
+      setCooldownUntil(Date.now() + 60000);
 
       // Clear signup form
       resetForm();
 
     } catch (error) {
-      setMessage(
-        error.message || "Unable to create account."
-      );
+      const errorMessage =
+        error.message || "Unable to create account.";
+
+      // Handle already registered email
+      if (
+        error.code === "EMAIL_ALREADY_REGISTERED" ||
+        error.code === "EMAIL_NOT_VERIFIED" ||
+        error.code === "VERIFICATION_REQUIRED" ||
+        /already registered|already exists|already in use|verify your email/i.test(
+          errorMessage
+        )
+      ) {
+        setMessage(
+          "Email already registered. Sign in or request a verification link."
+        );
+
+        setVerificationEmail(normalizedEmail);
+        setShowResend(true);
+
+      } else {
+        setMessage(errorMessage);
+      }
+
     } finally {
       setLoading(false);
     }
@@ -124,6 +259,10 @@ function Signup() {
     borderColor: theme.border,
     transition: "border-color 0.3s ease",
   };
+
+  // ==========================================
+  // SIGNUP UI
+  // ==========================================
 
   return (
     <div
@@ -179,7 +318,10 @@ function Signup() {
               : "Join the Sabkoo community"}
           </p>
 
-          <form onSubmit={handleSubmit} className="text-start">
+          <form
+            onSubmit={handleSubmit}
+            className="text-start"
+          >
 
             {/* Account Type */}
             <div className="mb-3">
@@ -204,18 +346,27 @@ function Signup() {
                 onChange={(event) => {
                   setRole(event.target.value);
                   setMessage("");
+                  setShowResend(false);
+                  setVerificationEmail("");
+                  setResendMessage("");
                 }}
-                disabled={loading}
+                disabled={loading || resending}
                 required
               >
-                <option value="customer">Customer</option>
-                <option value="vendor">Vendor</option>
+                <option value="customer">
+                  Customer
+                </option>
+
+                <option value="vendor">
+                  Vendor
+                </option>
               </select>
             </div>
 
             {/* Name and Email */}
             <div className="row g-3">
 
+              {/* Full Name */}
               <div className="col-md-6">
                 <label
                   htmlFor="name"
@@ -240,6 +391,7 @@ function Signup() {
                 />
               </div>
 
+              {/* Email Address */}
               <div className="col-md-6">
                 <label
                   htmlFor="signup-email"
@@ -257,9 +409,14 @@ function Signup() {
                   style={inputStyle}
                   placeholder="Enter your email"
                   value={email}
-                  onChange={(event) =>
-                    setEmail(event.target.value)
-                  }
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setShowResend(false);
+                    setVerificationEmail("");
+                    setMessage("");
+                    setResendMessage("");
+                  }}
+                  disabled={loading || resending}
                   required
                 />
               </div>
@@ -269,6 +426,7 @@ function Signup() {
             {/* Mobile Number and Store Name */}
             <div className="row g-3 mt-0">
 
+              {/* Mobile Number */}
               <div
                 className={
                   isVendor ? "col-md-6" : "col-12"
@@ -394,6 +552,7 @@ function Signup() {
                 {/* City and State */}
                 <div className="row g-3 mt-0">
 
+                  {/* City */}
                   <div className="col-md-6">
                     <label
                       htmlFor="city"
@@ -416,6 +575,7 @@ function Signup() {
                     />
                   </div>
 
+                  {/* State */}
                   <div className="col-md-6">
                     <label
                       htmlFor="state"
@@ -505,7 +665,7 @@ function Signup() {
                 boxShadow: theme.buttonShadow,
                 transition: "all 0.3s ease",
               }}
-              disabled={loading}
+              disabled={loading || resending}
             >
               {loading
                 ? "Creating account..."
@@ -523,6 +683,44 @@ function Signup() {
               role="status"
             >
               {message}
+            </div>
+          )}
+
+          {/* Resend Verification */}
+          {showResend && (
+            <div className="mt-3">
+
+              <button
+                type="button"
+                className="btn w-100 text-white fw-semibold py-2 rounded-3"
+                style={{
+                  background: theme.button,
+                  border: "none",
+                }}
+                onClick={handleResendVerification}
+                disabled={
+                  resending ||
+                  loading ||
+                  countdown > 0
+                }
+              >
+                {resending
+                  ? "Sending..."
+                  : countdown > 0
+                    ? `Resend in ${countdown}s`
+                    : "Resend Verification Email"}
+              </button>
+
+            </div>
+          )}
+
+          {/* Resend Message */}
+          {resendMessage && (
+            <div
+              className="alert alert-info mt-3 mb-0 py-2 small"
+              role="status"
+            >
+              {resendMessage}
             </div>
           )}
 

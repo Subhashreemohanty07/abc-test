@@ -423,7 +423,7 @@ const menuItems = [
             ></i>
 
             <span className="fw-bold fs-5">
-              Nykaa Store
+              Sabkoo Store
             </span>
           </div>
 
@@ -485,7 +485,7 @@ const menuItems = [
             ></i>
 
             <span className="fw-bold fs-5">
-              Nykaa Store
+              Sabkoo Store
             </span>
           </div>
 

@@ -247,10 +247,10 @@ router.post("/admin/send", requireAdmin, async (req, res) => {
 
             ${message.trim()}
 
-            Visit Nykaa Clone for more details.
+            Visit Sabkoo for more details.
 
             Happy Shopping!
-            Nykaa Clone Team`,
+            Team Sabkoo`,
                     });
 
         if (result.accepted?.includes(customer.email)) {

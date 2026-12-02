@@ -55,6 +55,17 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  // Automatic cleanup of unverified accounts
+accountExpiresAt: {
+  type: Date,
+  default: null
+},
+
+// Resend verification email cooldown
+lastVerificationEmailSentAt: {
+  type: Date,
+  default: null
+},
 
   // Admin invitation fields
   adminInviteToken: {
@@ -113,5 +124,17 @@ const userSchema = new mongoose.Schema({
 });
 
 const User = mongoose.model("User", userSchema);
+
+// Automatically delete expired unverified customer/vendor accounts
+userSchema.index(
+  { accountExpiresAt: 1 },
+  {
+    expireAfterSeconds: 0,
+    partialFilterExpression: {
+      isVerified: false,
+      role: { $in: ["customer", "vendor"] }
+    }
+  }
+);
 
 export default User;
