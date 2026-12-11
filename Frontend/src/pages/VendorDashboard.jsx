@@ -5,9 +5,10 @@ import AddProduct from "../components/AddProduct"
 import StoreProfile from "../components/StoreProfile";
 import EditProduct from "../components/EditProduct";
 import Orders from "../components/Orders";
-import sabkooLogo from "../assets/branding/sabkoo-transparent-bg.png";
+
 
 const API_URL = import.meta.env.VITE_API_URL;
+const sabkooLogo = import.meta.env.VITE_BRAND_LOGO_URL;
 const VENDOR_THEME = {
   primary: "#D93620",
   sidebar: "linear-gradient(160deg, #2D202E 0%, #30212F 70%, #452733 100%)",
@@ -323,16 +324,26 @@ const handleBack = () => {
       <div className="d-flex align-items-center justify-content-between px-3 py-3">
 
         <div className="d-flex align-items-center gap-2">
-          <div className="p-1">
-            <img
-              src={sabkooLogo}
-              alt="Sabkoo"
-              style={{
-                width: "110px",
-                height: "auto",
-              }}
-            />
+        <div className="p-1 text-center">
+          <img
+            src={sabkooLogo}
+            alt="Sabkoo"
+            style={{
+              width: "110px",
+              height: "auto",
+            }}
+          />
+
+          <div
+            className="fw-bold text-white mt-1"
+            style={{
+              fontSize: "5.5px",
+              letterSpacing: "0.4px",
+            }}
+          >
+            MARKETPLACE FOR COMMUNITY
           </div>
+        </div>
 
           <span
             className="small fw-semibold"
@@ -417,8 +428,12 @@ const handleBack = () => {
         {/* SIDEBAR */}
        
         <aside
-          className="d-none d-md-flex col-md-3 col-lg-2 p-3 flex-column position-relative overflow-hidden"
-          style={{ background: VENDOR_THEME.sidebar,}}
+          className="d-none d-md-flex col-md-3 col-lg-2 p-3 flex-column position-sticky align-self-start overflow-hidden"
+          style={{
+            background: VENDOR_THEME.sidebar,
+            top: 0,
+            height: "100dvh",
+          }}
         >
           {/* Decorative Sidebar Waves */}
           <svg
@@ -471,6 +486,16 @@ const handleBack = () => {
                   height: "auto",
                 }}
               />
+
+              <div
+                className="fw-bold text-white text-center mt-1"
+                style={{
+                  fontSize: "8px",
+                  letterSpacing: "0.8px",
+                }}
+              >
+                MARKETPLACE FOR COMMUNITY
+              </div>
             </div>
 
             <div className="text-center mt-3 mb-4">
@@ -876,12 +901,15 @@ const handleBack = () => {
                 />
             )}
 
+          {/* MY PRODUCTS */}
           {activeMenu === "My Products" && (
             <ProductTable
+              role="vendor"
               products={products}
               loading={loading}
               showEdit={true}
               showDelete={true}
+              showAddToCart={false}
               onEdit={handleEdit}
               onDelete={handleDelete}
             />
@@ -949,6 +977,7 @@ const handleBack = () => {
       {/* REUSABLE EDIT PRODUCT COMPONENT */}
       {editingProduct && (
         <EditProduct
+          role="vendor"
           product={editingProduct}
           onClose={() => setEditingProduct(null)}
           onUpdated={(updatedProduct) => {

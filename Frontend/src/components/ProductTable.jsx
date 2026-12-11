@@ -1,3 +1,32 @@
+const productThemes = {
+  admin: {
+    primary: "#2563EB",
+    light: "#EFF6FF",
+    header: "#E8F0FF",
+    headerText: "#1E3A8A",
+    border: "#DBEAFE",
+    buttonBorder: "#BFDBFE",
+  },
+
+  vendor: {
+    primary: "#D93620",
+    light: "#FFF1EB",
+    header: "#FFE8DD",
+    headerText: "#2D202E",
+    border: "#F4DCD3",
+    buttonBorder: "#EFC8B9",
+  },
+
+  customer: {
+    primary: "#087F80",
+    light: "#EEF8F7",
+    header: "#D5F0ED",
+    headerText: "#083B40",
+    border: "#C5E7E3",
+    buttonBorder: "#B2DFDB",
+  },
+};
+
 function ProductTable({
   products = [],
   loading = false,
@@ -7,11 +36,14 @@ function ProductTable({
   showEdit = false,
   showDelete = false,
   showAddToCart = false,
+  role = "vendor",
 }) {
+  const theme = productThemes[role] || productThemes.vendor;
+
   return (
     <div
       className="card border-0 shadow-sm rounded-4"
-      style={{ backgroundColor: "#FFF8F4" }}
+      style={{ backgroundColor: "var(--bs-body-bg)" }}
     >
       <div className="card-body p-3 p-md-4">
 
@@ -21,7 +53,7 @@ function ProductTable({
           <div className="text-center py-5">
             <div
               className="spinner-border mb-3"
-              style={{ color: "#D93620" }}
+              style={{ color: theme.primary }}
               role="status"
             >
               <span className="visually-hidden">
@@ -44,17 +76,14 @@ function ProductTable({
               style={{
                 width: "75px",
                 height: "75px",
-                backgroundColor: "#F4DCD3",
-                color: "#D93620",
+                backgroundColor: theme.border,
+                color: theme.primary,
               }}
             >
               <i className="bi bi-box-seam fs-2"></i>
             </div>
 
-            <h5
-              className="fw-bold"
-              style={{ color: "#083B40" }}
-            >
+            <h5 className="fw-bold text-body">
               No Products Available
             </h5>
 
@@ -70,8 +99,8 @@ function ProductTable({
           <div
             className="table-responsive rounded-3"
             style={{
-              border: "1px solid #F4DCD3",
-              backgroundColor: "#FFFFFF",
+              border: `1px solid ${theme.border}`,
+              backgroundColor: "var(--bs-body-bg)",
             }}
           >
             <table
@@ -98,9 +127,9 @@ function ProductTable({
                           : "text-center"
                       }`}
                       style={{
-                        backgroundColor: "#FFE8DD",
-                        color: "#2D202E",
-                        borderBottom: "1px solid #EFC8B9",
+                        backgroundColor: theme.header,
+                        color: theme.headerText,
+                        borderBottom: `1px solid ${theme.buttonBorder}`,
                       }}
                     >
                       {heading}
@@ -128,7 +157,7 @@ function ProductTable({
                               width: "55px",
                               height: "70px",
                               objectFit: "cover",
-                              border: "1px solid #F4DCD3",
+                              border: `1px solid ${theme.border}`,
                             }}
                           />
                         ) : (
@@ -137,8 +166,8 @@ function ProductTable({
                             style={{
                               width: "55px",
                               height: "70px",
-                              backgroundColor: "#FFF1EB",
-                              color: "#D93620",
+                              backgroundColor: theme.light,
+                              color: theme.primary,
                             }}
                           >
                             <i className="bi bi-image fs-4"></i>
@@ -146,10 +175,7 @@ function ProductTable({
                         )}
 
                         <div className="text-start">
-                          <div
-                            className="fw-semibold text-break"
-                            style={{ color: "#083B40" }}
-                          >
+                          <div className="fw-semibold text-break text-body">
                             {product.productName}
                           </div>
 
@@ -168,8 +194,8 @@ function ProductTable({
                       <span
                         className="rounded-pill px-3 py-1 small text-capitalize"
                         style={{
-                          backgroundColor: "#FFF1EB",
-                          color: "#D93620",
+                          backgroundColor: theme.light,
+                          color: theme.primary,
                         }}
                       >
                         {product.subCategory || product.category}
@@ -178,10 +204,7 @@ function ProductTable({
 
                     {/* Price */}
                     <td className="text-center">
-                      <div
-                        className="fw-semibold"
-                        style={{ color: "#083B40" }}
-                      >
+                      <div className="fw-semibold text-body">
                         ₹{product.discountPrice || product.price}
                       </div>
 
@@ -226,9 +249,9 @@ function ProductTable({
                             type="button"
                             className="btn btn-sm rounded-3 px-3 py-2"
                             style={{
-                              backgroundColor: "#FFF1EB",
-                              color: "#D93620",
-                              border: "1px solid #EFC8B9",
+                              backgroundColor: theme.light,
+                              color: theme.primary,
+                              border: `1px solid ${theme.buttonBorder}`,
                             }}
                             title="Edit product"
                             aria-label={`Edit ${product.productName}`}
@@ -262,7 +285,7 @@ function ProductTable({
                             type="button"
                             className="btn btn-sm text-white rounded-3 px-3 py-2 text-nowrap"
                             style={{
-                              backgroundColor: "#D93620",
+                              backgroundColor: theme.primary,
                             }}
                             disabled={Number(product.stock) <= 0}
                             onClick={() => onAddToCart?.(product)}

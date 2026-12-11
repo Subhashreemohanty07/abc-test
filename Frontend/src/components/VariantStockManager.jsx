@@ -1,4 +1,5 @@
 import { COLOR_OPTIONS } from "../constants/productOptions";
+import { VENDOR_PRODUCT_THEME } from "../constants/productTheme";
 
 // Generate size and colour combinations
 export const generateVariants = (
@@ -35,7 +36,12 @@ export const calculateTotalStock = (variants = []) => {
 function VariantStockManager({
   variants = [],
   onChange,
+  theme = VENDOR_PRODUCT_THEME,
 }) {
+  const colors = {
+    ...VENDOR_PRODUCT_THEME,
+    ...theme,
+  };
 
   // Update stock for a specific size-colour combination
   const handleStockChange = (size, color, value) => {
@@ -73,10 +79,7 @@ function VariantStockManager({
   return (
     <div className="col-12 text-start">
 
-      <label
-        className="form-label fw-semibold"
-        style={{ color: "#2D202E" }}
-      >
+      <label className="form-label fw-semibold text-body">
         Variant Inventory *
       </label>
 
@@ -85,9 +88,9 @@ function VariantStockManager({
         <div
           className="rounded-3 p-3"
           style={{
-            backgroundColor: "#FFF1EB",
-            border: "1px solid #F4DCD3",
-            color: "#2D202E",
+            backgroundColor: colors.light,
+            border: `1px solid ${colors.border}`,
+            color: colors.text,
           }}
         >
           <i className="bi bi-info-circle me-2"></i>
@@ -101,8 +104,8 @@ function VariantStockManager({
         <div
           className="rounded-3 p-2 p-md-3"
           style={{
-            backgroundColor: "#FFFFFF",
-            border: "1px solid #FFF1EB",
+            backgroundColor: "var(--bs-body-bg)",
+            border: `1px solid ${colors.border}`,
           }}
         >
 
@@ -116,7 +119,7 @@ function VariantStockManager({
             style={{
               maxHeight: "350px",
               overflowY: "auto",
-              border: "1px solid #FFF1EB",
+              border: `1px solid ${colors.border}`,
             }}
           >
 
@@ -134,8 +137,9 @@ function VariantStockManager({
                         scope="col"
                         className="text-center py-3"
                         style={{
-                          backgroundColor: "#FFF1EB",
-                          color: "#2D202E",
+                          backgroundColor: colors.light,
+                          color: colors.text,
+                          borderColor: colors.border,
                         }}
                       >
                         {heading}
@@ -157,10 +161,7 @@ function VariantStockManager({
                   >
 
                     {/* Size */}
-                    <td
-                      className="fw-semibold text-center"
-                      style={{ color: "#2D202E" }}
-                    >
+                    <td className="fw-semibold text-center text-body">
                       {variant.size}
                     </td>
 
@@ -198,7 +199,7 @@ function VariantStockManager({
                         value={variant.stock}
                         style={{
                           minWidth: "80px",
-                          borderColor: "#FFF1EB",
+                          borderColor: colors.border,
                         }}
                         onChange={(e) =>
                           handleStockChange(
@@ -241,28 +242,28 @@ function VariantStockManager({
           <div
             className="d-flex justify-content-between align-items-center gap-3 mt-3 p-3 rounded-3"
             style={{
-              backgroundColor: "#FFF1EB",
-              border: "1px solid #F4DCD3",
+              backgroundColor: colors.light,
+              border: `1px solid ${colors.border}`,
             }}
           >
 
             <div>
               <div
                 className="fw-semibold"
-                style={{ color: "#2D202E" }}
+                style={{ color: colors.text }}
               >
                 <i className="bi bi-boxes me-2"></i>
                 Total Available Stock
               </div>
 
-              <small className="text-secondary">
+              <small style={{ color: colors.text, opacity: 0.75 }}>
                 {variants.length} size-colour combinations
               </small>
             </div>
 
             <span
               className="fw-bold fs-3"
-              style={{ color: "#D93620" }}
+              style={{ color: colors.primary }}
             >
               {totalStock}
             </span>

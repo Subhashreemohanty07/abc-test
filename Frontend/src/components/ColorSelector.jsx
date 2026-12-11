@@ -1,6 +1,15 @@
 import { COLOR_OPTIONS } from "../constants/productOptions";
+import { VENDOR_PRODUCT_THEME } from "../constants/productTheme";
 
-function ColorSelector({ selectedColors = [], onChange }) {
+function ColorSelector({
+  selectedColors = [],
+  onChange,
+  theme = VENDOR_PRODUCT_THEME,
+}) {
+  const colors = {
+    ...VENDOR_PRODUCT_THEME,
+    ...theme,
+  };
 
   // Select or deselect a colour
   const handleColorToggle = (colorName) => {
@@ -28,10 +37,7 @@ function ColorSelector({ selectedColors = [], onChange }) {
   return (
     <div className="col-12 text-start">
 
-      <label
-        className="form-label fw-semibold"
-        style={{ color: "#2D202E" }}
-      >
+      <label className="form-label fw-semibold text-body">
         Available Colours *
       </label>
 
@@ -50,14 +56,21 @@ function ColorSelector({ selectedColors = [], onChange }) {
               style={{
                 width: "90px",
                 minHeight: "80px",
+
                 border: isSelected
-                  ? "2px solid #D93620"
-                  : "2px solid #F4DCD3",
+                  ? `2px solid ${colors.primary}`
+                  : `2px solid ${colors.border}`,
+
                 backgroundColor: isSelected
-                  ? "#FFF1EB"
-                  : "#FFFFFF",
+                  ? colors.light
+                  : "var(--bs-body-bg)",
+
                 borderRadius: "10px",
-                color: "#2D202E",
+
+                color: isSelected
+                  ? colors.text
+                  : "var(--bs-body-color)",
+
                 transition: "all 0.2s ease",
               }}
             >
@@ -67,7 +80,7 @@ function ColorSelector({ selectedColors = [], onChange }) {
                 <i
                   className="bi bi-check-circle-fill position-absolute top-0 end-0 me-1 mt-1"
                   style={{
-                    color: "#D93620",
+                    color: colors.primary,
                     fontSize: "14px",
                   }}
                 ></i>
@@ -105,8 +118,8 @@ function ColorSelector({ selectedColors = [], onChange }) {
       <div
         className="small mt-3 rounded-3 p-2"
         style={{
-          backgroundColor: "#FFF1EB",
-          color: "#2D202E",
+          backgroundColor: colors.light,
+          color: colors.text,
         }}
       >
         <span className="fw-semibold">

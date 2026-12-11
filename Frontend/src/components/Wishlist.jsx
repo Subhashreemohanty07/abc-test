@@ -182,7 +182,7 @@ function Wishlist({
             <h3 className="fw-bold mb-2">
               <i
                 className="bi bi-heart-fill me-2"
-                style={{ color: "#fc2779" }}
+                style={{ color: "#087F80" }}
               ></i>
 
               {isAdmin ? "Customer Wishlist" : "My Wishlist"}
@@ -198,7 +198,7 @@ function Wishlist({
           {/* ITEM COUNT - TOP RIGHT */}
           <span
             className="badge rounded-pill px-3 py-2 position-absolute top-0 end-0"
-            style={{ backgroundColor: "#fc2779" }}
+            style={{ backgroundColor: "#087F80" }}
           >
             {wishlistProducts.length} Items
           </span>

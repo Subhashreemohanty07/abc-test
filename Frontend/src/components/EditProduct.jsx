@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 import SizeSelector from "./SizeSelector";
 import ColorSelector from "./ColorSelector";
 import ProductImageUploader from "./ProductImageUploader";
+import {
+  ADMIN_PRODUCT_THEME,
+  VENDOR_PRODUCT_THEME,
+} from "../constants/productTheme";
+
 
 import VariantStockManager, {
   generateVariants,
@@ -43,11 +48,17 @@ function EditProduct({
   product,
   onClose,
   onUpdated,
-  theme = DEFAULT_THEME
+  role = "vendor",
+  theme = {},
 }) {
+  const baseTheme =
+    role === "admin"
+      ? ADMIN_PRODUCT_THEME
+      : VENDOR_PRODUCT_THEME;
+
   const colors = {
-    ...DEFAULT_THEME,
-    ...theme
+    ...baseTheme,
+    ...theme,
   };
 
   const [editForm, setEditForm] = useState({

@@ -9,7 +9,17 @@ import AdminCustomerActivity from "../components/AdminCustomerActivity";
 import ProfileDetails from "../components/ProfileDetails";
 import AdminNotifications from "../components/AdminNotifications";
 
+
 const API_URL = import.meta.env.VITE_API_URL;
+const BRAND_LOGO_URL = import.meta.env.VITE_BRAND_LOGO_URL;
+const ADMIN_THEME = {
+  primary: "#2563EB",
+  primaryDark: "#1D4ED8",
+  sidebar: "#17243B",
+  light: "#EFF6FF",
+  border: "#DBEAFE",
+  background: "#FFFFFF",
+};
 
 function AdminDashboard() {
   const [users, setUsers] = useState([]);
@@ -380,50 +390,70 @@ const menuItems = [
   ];
 
   // REUSABLE NAVIGATION BUTTON
-  const renderMenuButton = (item) => (
+  const renderMenuButton = (item) => {
+  const isActive = activeMenu === item.name;
+
+  return (
     <button
       key={item.name}
       type="button"
       onClick={() => handleMenuChange(item.name)}
       className="btn text-start d-flex align-items-center gap-3 w-100"
       style={{
-        backgroundColor:
-          activeMenu === item.name
-            ? "#fff0f5"
-            : "transparent",
-        color:
-          activeMenu === item.name
-            ? "#fc2779"
-            : "#555",
-        fontWeight:
-          activeMenu === item.name ? "600" : "400",
-        fontSize: "14px",
+        background: isActive
+          ? "linear-gradient(135deg, #3B82F6, #1D4ED8)"
+          : "transparent",
+        color: "#FFFFFF",
+        fontWeight: isActive ? "600" : "400",
+        fontSize: "16px",
         border: "none",
-        padding: "12px",
-        borderRadius: "8px",
+        padding: "18px 16px",
+        borderRadius: "14px",
+        boxShadow: isActive
+          ? "0 5px 15px rgba(37, 99, 235, 0.25)"
+          : "none",
       }}
     >
-      <i className={`bi ${item.icon} fs-6`}></i>
+      <i className={`bi ${item.icon} fs-5`}></i>
       {item.name}
     </button>
   );
+};
 
   return (
     <div
       className="d-flex flex-column min-vh-100"
-      style={{ backgroundColor: "#faf9fb" }}
+      style={{ backgroundColor: ADMIN_THEME.background }}
     >
       {/* MOBILE NAVBAR */}
-      <div className="d-md-none bg-white border-bottom w-100">
+      <div
+        className="d-md-none border-bottom w-100"
+        style={{
+          backgroundColor: ADMIN_THEME.sidebar,
+        }}
+      >
         <div className="d-flex align-items-center justify-content-between px-3 py-3">
-          <div className="d-flex align-items-center gap-2">
-            <i
-              className="bi bi-bag-heart-fill fs-4"
-              style={{ color: "#fc2779" }}
-            ></i>
+          {/* MOBILE SABKOO LOGO */}
+          <div className="d-flex flex-column align-items-center">
+            <img
+              src={BRAND_LOGO_URL}
+              alt="Sabkoo"
+              style={{
+                width: "120px",
+                height: "auto",
+                objectFit: "contain",
+              }}
+            />
 
-            <span className="fw-bold fs-5">
-              Sabkoo Store
+            <span
+              className="text-white fw-semibold"
+              style={{
+                fontSize: "7px",
+                letterSpacing: "0.5px",
+                marginTop: "3px",
+              }}
+            >
+              MARKETPLACE FOR COMMUNITY
             </span>
           </div>
 
@@ -473,19 +503,64 @@ const menuItems = [
 
       {/* SIDEBAR + MAIN CONTENT */}
       <div className="d-flex flex-grow-1">
+        
         {/* DESKTOP SIDEBAR */}
         <aside
-          className="d-none d-md-flex bg-white border-end p-3 flex-column flex-shrink-0"
-          style={{ width: "230px" }}
+          className="d-none d-md-flex p-3 flex-column flex-shrink-0"
+          style={{
+            width: "250px",
+            backgroundColor: ADMIN_THEME.sidebar,
+          }}
         >
-          <div className="d-flex align-items-center justify-content-center gap-2 py-3 mb-4">
-            <i
-              className="bi bi-bag-heart-fill fs-3"
-              style={{ color: "#fc2779" }}
-            ></i>
+          {/* SABKOO LOGO */}
+        <div className="d-flex flex-column align-items-center">
+          <img
+            src={import.meta.env.VITE_BRAND_LOGO_URL}
+            alt="Sabkoo"
+            style={{
+              width: "120px",
+              height: "auto",
+              objectFit: "contain",
+            }}
+          />
 
-            <span className="fw-bold fs-5">
-              Sabkoo Store
+          <span
+            className="text-white fw-semibold"
+            style={{
+              fontSize: "7px",
+              letterSpacing: "0.5px",
+              marginTop: "3px",
+            }}
+          >
+            MARKETPLACE FOR COMMUNITY
+          </span>
+        </div>
+
+          {/* ADMIN CENTRE */}
+          <div className="text-center my-3">
+            <span
+              className="rounded-pill px-4 py-2 fw-bold"
+              style={{
+                backgroundColor: "#263E66",
+                color: "#93C5FD",
+                fontSize: "15px",
+              }}
+            >
+              ADMIN CENTRE
+            </span>
+          </div>
+
+          {/* ADMIN MENU */}
+          <div className="text-center mt-4 mb-3">
+            <span
+              className="fw-bold"
+              style={{
+                color: "#CBD5E1",
+                fontSize: "14px",
+                letterSpacing: "0.5px",
+              }}
+            >
+              ADMIN MENU
             </span>
           </div>
 
@@ -493,13 +568,14 @@ const menuItems = [
             {menuItems.map(renderMenuButton)}
           </nav>
 
+          {/* LOGOUT */}
           <button
             type="button"
             onClick={handleLogout}
-            className="btn text-start d-flex align-items-center gap-2 mt-auto"
+            className="btn text-start d-flex align-items-center gap-3 mt-auto pt-4"
             style={{
-              color: "#dc3545",
-              fontSize: "13px",
+              color: "#FCA5A5",
+              fontSize: "15px",
             }}
           >
             <i className="bi bi-box-arrow-right"></i>
@@ -513,10 +589,47 @@ const menuItems = [
           style={{ minWidth: 0 }}
         >
           {/* ADMIN HEADER */}
-          <header className="bg-white border-bottom px-3 px-md-4 py-3">
-            <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+          <header
+            className="bg-white position-relative overflow-hidden mx-3 mx-md-4 mt-3 mt-md-4"
+            style={{
+              borderRadius: "22px",
+              border: `1px solid ${ADMIN_THEME.border}`,
+              boxShadow: "0 5px 15px rgba(37, 99, 235, 0.08)",
+              padding: "22px 24px 22px 32px",
+              minHeight: "100px",
+            }}
+          >
+            {/* Decorative Blue Waves */}
+            <svg
+              viewBox="0 0 65 120"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "55px",
+                height: "100%",
+                pointerEvents: "none",
+              }}
+            >
+              <path
+                d="M0 0 L5 0 C-5 60 10 110 65 120 L0 120 Z"
+                fill="#93C5FD"
+                opacity="0.65"
+              />
+
+              <path
+                d="M0 0 L2 0 C-3 85 15 115 40 120 L0 120 Z"
+                fill="#2563EB"
+                opacity="0.8"
+              />
+            </svg>
+
+            <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 position-relative">
+
+              {/* PAGE TITLE */}
               <div>
-                
                 <div className="d-flex align-items-center gap-2 mb-1">
                   {activeMenu !== "Dashboard" && (
                     <button
@@ -530,19 +643,14 @@ const menuItems = [
                     </button>
                   )}
 
-                  <h4 className="fw-bold mb-0 fs-5">
-                    {activeMenu === "Dashboard"
-                      ? "Admin Dashboard"
-                      : activeMenu}
-                  </h4>
+                  <h5 className="fw-bold mb-0">
+                    {activeMenu}
+                  </h5>
                 </div>
 
-
-                <p className="text-secondary small mb-0">
-                  {activeMenu === "Profile"
-                    ? "Manage your account and admin invitations."
-                    : "Manage users, vendors and products with ease."}
-                </p>
+                <small className="text-secondary">
+                  Admin Panel
+                </small>
               </div>
 
               {/* ADMIN GREETING */}
@@ -552,17 +660,18 @@ const menuItems = [
                   style={{
                     width: "38px",
                     height: "38px",
-                    backgroundColor: "#fc2779",
+                    background:
+                      "linear-gradient(135deg, #3B82F6, #1D4ED8)",
                   }}
                 >
-                  {user?.name?.charAt(0)?.toUpperCase() ||
-                    "A"}
+                  {user?.name?.charAt(0)?.toUpperCase() || "A"}
                 </div>
 
                 <span className="fw-semibold small">
                   Hi, {user?.name || "Admin"}
                 </span>
               </div>
+
             </div>
           </header>
 
@@ -655,7 +764,7 @@ const menuItems = [
 
                     <span
                       className="small fw-semibold"
-                      style={{ color: "#fc2779" }}
+                      style={{ color: "#2563EB" }}
                     >
                       Store Summary
                     </span>
@@ -748,18 +857,56 @@ const menuItems = [
             {/* PRODUCTS */}
             {activeMenu === "Products" && (
               <>
-                <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                  <h5 className="fw-bold mb-0">
-                    Manage Products
-                  </h5>
+                {/* MANAGE PRODUCTS HEADER */}
+                <div
+                  className="d-flex flex-wrap justify-content-between align-items-center gap-3 rounded-3 p-3 p-md-4 mb-4"
+                  style={{
+                    background: "linear-gradient(135deg, #EFF6FF, #DBEAFE)",
+                    border: `1px solid ${ADMIN_THEME.border}`,
+                  }}
+                >
+                  <div className="d-flex align-items-center gap-3 text-start">
 
-                  <span className="text-secondary small">
+                    <div
+                      className="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                      style={{
+                        width: "48px",
+                        height: "48px",
+                        backgroundColor: "#DBEAFE",
+                        color: ADMIN_THEME.primary,
+                      }}
+                    >
+                      <i className="bi bi-box-seam-fill fs-4"></i>
+                    </div>
+
+                    <div>
+                      <h5 className="fw-bold mb-1">
+                        Manage Products
+                      </h5>
+
+                      <p className="text-secondary small mb-0">
+                        View and manage marketplace products.
+                      </p>
+                    </div>
+
+                  </div>
+
+                  <span
+                    className="rounded-pill px-3 py-2 small fw-semibold"
+                    style={{
+                      backgroundColor: "#FFFFFF",
+                      color: ADMIN_THEME.primary,
+                      border: `1px solid ${ADMIN_THEME.border}`,
+                    }}
+                  >
+                    <i className="bi bi-box-seam me-2"></i>
                     Total Products: {products.length}
                   </span>
                 </div>
 
                 <div className="table-responsive w-100">
                   <ProductTable
+                    role="admin"
                     products={products}
                     loading={loading}
                     showEdit={true}
@@ -848,6 +995,7 @@ const menuItems = [
       {/* EDIT PRODUCT MODAL */}
       {editingProduct && (
         <EditProduct
+          role="admin"
           product={editingProduct}
           onClose={() => setEditingProduct(null)}
           onUpdated={(updatedProduct) => {

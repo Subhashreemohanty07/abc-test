@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
@@ -460,7 +459,7 @@ function Cart() {
 
           <h2
             className="fw-bold"
-            style={{ color: "#f3338f" }}
+            style={{ color: "#087F80" }}
           >
             My Shopping Bag
           </h2>
@@ -934,7 +933,7 @@ function Cart() {
                   style={{
                     backgroundColor: hasStockIssues
                       ? "#999"
-                      : "#fc2779",
+                      : "#087F80",
                   }}
                   onClick={handleCheckout}
                   disabled={

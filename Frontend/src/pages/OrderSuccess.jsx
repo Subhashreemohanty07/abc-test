@@ -100,7 +100,7 @@ function OrderSuccess() {
                 }}
               ></i>
 
-              <h2 className="fw-bold mt-3" style={{ color: "#f3338f" }}>
+              <h2 className="fw-bold mt-3" style={{ color: "#087F80" }}>
                 Order Placed Successfully!
               </h2>
 

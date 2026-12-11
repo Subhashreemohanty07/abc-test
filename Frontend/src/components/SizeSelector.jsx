@@ -1,12 +1,19 @@
 import { SIZE_GROUPS } from "../constants/productOptions";
+import { VENDOR_PRODUCT_THEME } from "../constants/productTheme";
 
-function SizeSelector({ selectedSizes = [], onChange }) {
+function SizeSelector({
+  selectedSizes = [],
+  onChange,
+  theme = VENDOR_PRODUCT_THEME,
+}) {
+  const colors = {
+    ...VENDOR_PRODUCT_THEME,
+    ...theme,
+  };
+
   return (
     <div className="col-12 text-start">
-      <label
-        className="form-label fw-semibold"
-        style={{ color: "#2D202E" }}
-      >
+      <label className="form-label fw-semibold text-body">
         Available Sizes *
       </label>
 
@@ -29,14 +36,17 @@ function SizeSelector({ selectedSizes = [], onChange }) {
                   aria-pressed={isSelected}
                   style={{
                     background: isSelected
-                    ? "linear-gradient(180deg, #E65A20, #D93620)"
-                    : "#FFFFFF",
+                      ? colors.gradient
+                      : "var(--bs-body-bg)",
+
                     color: isSelected
                       ? "#FFFFFF"
-                      : "#2D202E",
+                      : "var(--bs-body-color)",
+
                     border: isSelected
-                      ? "1px solid #D93620"
-                      : "1px solid #F4DCD3",
+                      ? `1px solid ${colors.primary}`
+                      : `1px solid ${colors.border}`,
+
                     fontWeight: isSelected ? "600" : "400",
                     minWidth: "45px",
                     transition: "all 0.2s ease",

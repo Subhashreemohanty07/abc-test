@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Orders from "./Orders";
 import Wishlist from "./Wishlist";
+import { ADMIN_PRODUCT_THEME } from "../constants/productTheme";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -9,6 +10,7 @@ function AdminCustomerActivity({
   customers = [],
   orders = [],
 }) {
+  const theme = ADMIN_PRODUCT_THEME;
   const [search, setSearch] = useState("");
   const [selectedCustomerId, setSelectedCustomerId] =
     useState("");
@@ -202,19 +204,37 @@ function AdminCustomerActivity({
       <div className="card-body p-3 p-md-4">
 
         {/* HEADER */}
-        <div className="mb-4">
-          <h5 className="fw-bold mb-1">
-            <i
-              className="bi bi-people-fill me-2"
-              style={{ color: "#fc2779" }}
-            ></i>
-            Customer Activity
-          </h5>
+        <div
+          className="d-flex align-items-center gap-3 rounded-3 p-3 p-md-4 mb-4 text-start"
+          style={{
+            background: theme.lightGradient,
+            border: `1px solid ${theme.border}`,
+          }}
+        >
+          <div
+            className="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+            style={{
+              width: "48px",
+              height: "48px",
+              backgroundColor: theme.border,
+              color: theme.primary,
+            }}
+          >
+            <i className="bi bi-people-fill fs-4"></i>
+          </div>
 
-          <p className="text-secondary small mb-0">
-            Search for a customer to view their wishlist,
-            cart, and placed orders.
-          </p>
+          <div>
+            <h5
+              className="fw-bold mb-1"
+              style={{ color: theme.text }}
+            >
+              Customer Activity
+            </h5>
+
+            <p className="text-secondary small mb-0">
+              View customer wishlist, cart and placed orders.
+            </p>
+          </div>
         </div>
 
         {/* CUSTOMER SEARCH */}
@@ -299,7 +319,17 @@ function AdminCustomerActivity({
         {/* NO CUSTOMER SELECTED */}
         {!selectedCustomer ? (
           <div className="border rounded-3 text-center py-5 px-3">
-            <i className="bi bi-person-check fs-1 text-secondary"></i>
+            <div
+              className="rounded-circle d-flex align-items-center justify-content-center mx-auto"
+              style={{
+                width: "65px",
+                height: "65px",
+                backgroundColor: theme.light,
+                color: theme.primary,
+              }}
+            >
+              <i className="bi bi-person-check fs-2"></i>
+            </div>
 
             <h6 className="fw-bold mt-3">
               Select a Customer
@@ -322,7 +352,7 @@ function AdminCustomerActivity({
                   style={{
                     width: "45px",
                     height: "45px",
-                    backgroundColor: "#fc2779",
+                    backgroundColor: theme.primary,
                   }}
                 >
                   {selectedCustomer.name
@@ -350,18 +380,19 @@ function AdminCustomerActivity({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className="btn btn-sm"
+                  className="btn btn-sm rounded-3"
                   style={{
-                    backgroundColor:
+                    background:
                       activeTab === tab.id
-                        ? "#fc2779"
-                        : "#fff0f5",
+                        ? theme.gradient
+                        : theme.light,
                     color:
                       activeTab === tab.id
-                        ? "#ffffff"
-                        : "#fc2779",
-                    border: "1px solid #f7d5e2",
+                        ? "#FFFFFF"
+                        : theme.primary,
+                    border: `1px solid ${theme.border}`,
                     padding: "10px 14px",
+                    fontWeight: "600",
                   }}
                 >
                   <i className={`bi ${tab.icon} me-2`}></i>
@@ -409,7 +440,7 @@ function AdminCustomerActivity({
                   <div className="text-center py-4">
                     <div
                       className="spinner-border"
-                      style={{ color: "#fc2779" }}
+                      style={{ color: theme.primary }}
                       role="status"
                     ></div>
 
@@ -564,7 +595,7 @@ function AdminCustomerActivity({
 
                         <h6
                           className="fw-bold mb-0"
-                          style={{ color: "#fc2779" }}
+                          style={{ color: theme.primary }}
                         >
                           ₹{cartTotal.toLocaleString("en-IN")}
                         </h6>

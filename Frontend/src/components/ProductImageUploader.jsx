@@ -1,16 +1,9 @@
 import { useEffect, useState } from "react";
 import { COLOR_OPTIONS } from "../constants/productOptions";
 import { compressImage } from "../utils/compressImage";
+import { VENDOR_PRODUCT_THEME } from "../constants/productTheme";
 
 const MAX_IMAGES_PER_COLOR = 5;
-
-const DEFAULT_THEME = {
-  primary: "#D93620",
-  light: "#FFF1EB",
-  border: "#F4DCD3",
-  background: "#FFF8F4",
-  text: "#2D202E"
-};
 
 // Image preview with automatic URL cleanup
 function ImagePreview({ image, color }) {
@@ -36,7 +29,7 @@ function ImagePreview({ image, color }) {
       style={{
         height: "140px",
         objectFit: "contain",
-        backgroundColor: "#F8F9FA"
+        backgroundColor: "#F8F9FA",
       }}
     />
   );
@@ -49,12 +42,17 @@ function ProductImageUploader({
   processing = false,
   onProcessingChange,
   disabled = false,
-  theme = DEFAULT_THEME
+  theme = VENDOR_PRODUCT_THEME,
 }) {
   const [error, setError] = useState("");
   const [activeColor, setActiveColor] = useState(null);
 
-  const colors = { ...DEFAULT_THEME, ...theme };
+  // Dynamic Admin and Vendor theme
+  const colors = {
+    ...VENDOR_PRODUCT_THEME,
+    ...theme,
+  };
+
   const isDisabled = disabled || processing;
 
   // Get images belonging to a selected colour
@@ -86,7 +84,7 @@ function ProductImageUploader({
       MAX_IMAGES_PER_COLOR
     ) {
       setError(
-        `Maximum 5 images allowed for ${color}.`
+        `Maximum ${MAX_IMAGES_PER_COLOR} images allowed for ${color}.`
       );
       return;
     }
@@ -105,13 +103,13 @@ function ProductImageUploader({
           file: compressedFile,
           color,
           originalSize: file.size,
-          compressedSize: compressedFile.size
+          compressedSize: compressedFile.size,
         });
       }
 
       onChange((previousImages) => [
         ...previousImages,
-        ...compressedImages
+        ...compressedImages,
       ]);
 
     } catch (error) {
@@ -151,17 +149,17 @@ function ProductImageUploader({
 
     [
       reorderedImages[index],
-      reorderedImages[newIndex]
+      reorderedImages[newIndex],
     ] = [
       reorderedImages[newIndex],
-      reorderedImages[index]
+      reorderedImages[index],
     ];
 
     onChange((previousImages) => [
       ...previousImages.filter(
         (image) => image.color !== color
       ),
-      ...reorderedImages
+      ...reorderedImages,
     ]);
   }
 
@@ -182,7 +180,7 @@ function ProductImageUploader({
       selectedImage,
       ...colorImages.filter(
         (image) => image.id !== imageId
-      )
+      ),
     ]);
   }
 
@@ -209,14 +207,16 @@ function ProductImageUploader({
                 color,
                 file: compressedFile,
                 originalSize: file.size,
-                compressedSize: compressedFile.size
+                compressedSize: compressedFile.size,
               }
             : image
         )
       );
 
     } catch (error) {
-      setError(error.message);
+      setError(
+        error.message || "Unable to replace image."
+      );
     } finally {
       setActiveColor(null);
       onProcessingChange?.(false);
@@ -231,10 +231,11 @@ function ProductImageUploader({
         className="rounded-3 p-3 mb-3"
         style={{
           backgroundColor: colors.light,
-          border: `1px solid ${colors.border}`
+          border: `1px solid ${colors.border}`,
         }}
       >
         <div className="d-flex align-items-center gap-2">
+
           <i
             className="bi bi-images fs-4"
             style={{ color: colors.primary }}
@@ -248,10 +249,16 @@ function ProductImageUploader({
               Product Images *
             </h6>
 
-            <small className="text-secondary">
+            <small
+              style={{
+                color: colors.text,
+                opacity: 0.75,
+              }}
+            >
               Upload 1–5 images for each selected colour.
             </small>
           </div>
+
         </div>
       </div>
 
@@ -261,7 +268,7 @@ function ProductImageUploader({
           className="rounded-3 p-4 text-center"
           style={{
             border: `2px dashed ${colors.border}`,
-            backgroundColor: colors.background
+            backgroundColor: colors.background,
           }}
         >
           <i
@@ -269,7 +276,13 @@ function ProductImageUploader({
             style={{ color: colors.primary }}
           />
 
-          <p className="mb-0 mt-2 text-secondary">
+          <p
+            className="mb-0 mt-2"
+            style={{
+              color: colors.text,
+              opacity: 0.75,
+            }}
+          >
             Select product colours to upload images.
           </p>
         </div>
@@ -289,7 +302,7 @@ function ProductImageUploader({
             className="rounded-4 p-3 mb-3"
             style={{
               border: `1px solid ${colors.border}`,
-              backgroundColor: "#FFFFFF"
+              backgroundColor: "var(--bs-body-bg)",
             }}
           >
 
@@ -297,29 +310,32 @@ function ProductImageUploader({
             <div className="d-flex align-items-center justify-content-between mb-3">
 
               <div className="d-flex align-items-center gap-2">
+
                 <span
                   style={{
                     width: "25px",
                     height: "25px",
                     borderRadius: "50%",
                     background: colorOption?.hex || "#E9ECEF",
-                    border: "1px solid #CED4DA"
+                    border: "1px solid #CED4DA",
+                    flexShrink: 0,
                   }}
                 />
 
-                <span className="fw-semibold">
+                <span className="fw-semibold text-body">
                   {color}
                 </span>
+
               </div>
 
               <span
                 className="badge rounded-pill px-3 py-2"
                 style={{
                   backgroundColor: colors.light,
-                  color: colors.primary
+                  color: colors.primary,
                 }}
               >
-                {colorImages.length} / 5 Images
+                {colorImages.length} / {MAX_IMAGES_PER_COLOR} Images
               </span>
 
             </div>
@@ -335,24 +351,27 @@ function ProductImageUploader({
                   <div
                     className="card h-100 overflow-hidden rounded-3"
                     style={{
-                      border: index === 0
-                        ? `2px solid ${colors.primary}`
-                        : `1px solid ${colors.border}`
+                      border:
+                        index === 0
+                          ? `2px solid ${colors.primary}`
+                          : `1px solid ${colors.border}`,
                     }}
                   >
 
                     <div className="position-relative">
 
+                      {/* Image preview */}
                       <ImagePreview
                         image={image}
                         color={color}
                       />
 
+                      {/* Primary image badge */}
                       {index === 0 && (
                         <span
-                          className="badge position-absolute top-0 start-0 m-1"
+                          className="badge position-absolute top-0 start-0 m-1 text-white"
                           style={{
-                            backgroundColor: colors.primary
+                            backgroundColor: colors.primary,
                           }}
                         >
                           <i className="bi bi-star-fill me-1" />
@@ -360,12 +379,14 @@ function ProductImageUploader({
                         </span>
                       )}
 
+                      {/* Remove image */}
                       <button
                         type="button"
                         className="btn btn-danger btn-sm position-absolute top-0 end-0 m-1"
                         onClick={() => handleRemove(image.id)}
                         disabled={isDisabled}
                         title="Remove image"
+                        aria-label="Remove image"
                       >
                         <i className="bi bi-x-lg" />
                       </button>
@@ -387,6 +408,7 @@ function ProductImageUploader({
                       {/* Image ordering */}
                       <div className="d-flex justify-content-center gap-1 mt-2">
 
+                        {/* Move image left */}
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-secondary"
@@ -395,10 +417,12 @@ function ProductImageUploader({
                             handleMove(color, index, -1)
                           }
                           title="Move left"
+                          aria-label="Move image left"
                         >
                           <i className="bi bi-arrow-left" />
                         </button>
 
+                        {/* Move image right */}
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-secondary"
@@ -410,6 +434,7 @@ function ProductImageUploader({
                             handleMove(color, index, 1)
                           }
                           title="Move right"
+                          aria-label="Move image right"
                         >
                           <i className="bi bi-arrow-right" />
                         </button>
@@ -423,7 +448,8 @@ function ProductImageUploader({
                           className="btn btn-sm w-100 mt-2"
                           style={{
                             color: colors.primary,
-                            border: `1px solid ${colors.primary}`
+                            border: `1px solid ${colors.primary}`,
+                            backgroundColor: colors.light,
                           }}
                           disabled={isDisabled}
                           onClick={() =>
@@ -476,7 +502,7 @@ function ProductImageUploader({
                       cursor: isDisabled
                         ? "not-allowed"
                         : "pointer",
-                      opacity: isDisabled ? 0.6 : 1
+                      opacity: isDisabled ? 0.6 : 1,
                     }}
                   >
 
@@ -487,7 +513,11 @@ function ProductImageUploader({
                           style={{ color: colors.primary }}
                         />
 
-                        <small>Compressing...</small>
+                        <small
+                          style={{ color: colors.text }}
+                        >
+                          Compressing...
+                        </small>
                       </>
                     ) : (
                       <>
@@ -503,8 +533,13 @@ function ProductImageUploader({
                           Add Images
                         </span>
 
-                        <small className="text-secondary">
-                          {5 - colorImages.length} slots left
+                        <small
+                          style={{
+                            color: colors.text,
+                            opacity: 0.75,
+                          }}
+                        >
+                          {MAX_IMAGES_PER_COLOR - colorImages.length} slots left
                         </small>
                       </>
                     )}
@@ -531,7 +566,10 @@ function ProductImageUploader({
 
       {/* Error message */}
       {error && (
-        <div className="alert alert-danger py-2">
+        <div
+          className="alert alert-danger py-2"
+          role="alert"
+        >
           {error}
         </div>
       )}
@@ -539,6 +577,7 @@ function ProductImageUploader({
       {/* Upload instructions */}
       <div className="small text-secondary">
         <i className="bi bi-info-circle me-1" />
+
         JPG, PNG and WEBP supported. Maximum original
         size 10 MB per image. Images are automatically
         compressed before uploading.
@@ -549,7 +588,8 @@ function ProductImageUploader({
         className="rounded-3 p-2 mt-3 small"
         style={{
           backgroundColor: colors.light,
-          color: colors.text
+          color: colors.text,
+          border: `1px solid ${colors.border}`,
         }}
       >
         <span className="fw-semibold">
@@ -560,6 +600,7 @@ function ProductImageUploader({
         <span className="ms-3 fw-semibold">
           Upload Size:
         </span>{" "}
+
         {formatSize(
           images.reduce(
             (total, image) =>
